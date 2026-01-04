@@ -7,6 +7,7 @@
 #   gw r, rm              Remove current worktree and branch
 #   gw l, ls              List all worktrees
 #   gw c, cd <worktree>   Change to a worktree directory
+#   gw pull <branch>      Merge branch changes unstaged (run from main repo)
 #   gw h, help            Show help message
 
 function gw --description "Git worktree manager"
@@ -22,6 +23,7 @@ function gw --description "Git worktree manager"
             echo "  gw r, rm              Remove current worktree and branch"
             echo "  gw l, ls              List all worktrees"
             echo "  gw c, cd [worktree]   Change to worktree (no args = main repo)"
+            echo "  gw pull <branch>      Merge branch changes unstaged (run from main repo)"
             echo "  gw h, help            Show this help message"
 
         case a add
@@ -39,6 +41,10 @@ function gw --description "Git worktree manager"
         case c cd
             # Change to worktree directory
             _gw_cd $argv[2..-1]
+
+        case pull
+            # Pull branch changes unstaged
+            _gw_pull $argv[2..-1]
 
         case '*'
             echo "gw: Unknown command: \"$cmd\" (see gw help for usage)" >&2
@@ -228,3 +234,58 @@ function _gw_cd --description "Change to a worktree directory"
     echo "gw: Worktree not found: $target_name" >&2
     return 1
 end
+
+# _gw_pull: Merge branch changes unstaged (run from main repo)
+#
+# Usage: gw pull <branch-name>
+#
+# Merges changes from the specified branch into the current working directory
+# without staging or committing. This allows you to review and adjust changes
+# before committing. Must be run from the main repository.
+
+function _gw_pull --description "Merge branch changes unstaged"
+    if test -z "$argv[1]"
+        echo "Usage: gw pull <branch-name>" >&2
+        return 1
+    end
+
+    set branch $argv[1]
+
+    # Check if we're in a git repository
+    set common_dir (git rev-parse --git-common-dir 2>/dev/null)
+    if test -z "$common_dir"
+        echo "gw: Not in a git repository" >&2
+        return 1
+    end
+
+    # Check if we're in the main repo
+    set main_repo_path (realpath "$common_dir/..")
+    set current_dir (realpath "$PWD")
+
+    if test "$current_dir" != "$main_repo_path"
+        echo "gw: Must be run from main repository (use 'gw cd' to go to main)" >&2
+        return 1
+    end
+
+    # Check if the branch exists
+    if not git rev-parse --verify "$branch" >/dev/null 2>&1
+        echo "gw: Branch '$branch' not found" >&2
+        return 1
+    end
+
+    # Merge the branch without committing
+    if not git merge "$branch" --no-commit --no-ff
+        echo "gw: Merge failed" >&2
+        return 1
+    end
+
+    # Unstage all changes, leaving them in working directory
+    git restore --staged .
+
+    # Abort the merge state to return to normal status
+    git merge --abort
+
+    echo "Merged changes from '$branch' (unstaged)"
+    echo "Review and commit when ready"
+end
+

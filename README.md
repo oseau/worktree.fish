@@ -13,6 +13,7 @@ A lightweight Fish shell plugin for managing git worktrees with a simple interfa
 - **Remove worktrees** - Clean up worktrees and their branches safely
 - **List worktrees** - See all worktrees with current branch info
 - **Quick navigation** - Jump between worktrees and main repo
+- **Pull changes** - Merge worktree branch changes to main repo unstaged
 - **Tab completion** - Full autocompletion for branches and worktree names
 - **Robust detection** - Uses `git rev-parse` for reliable worktree detection
 
@@ -55,6 +56,9 @@ gw l
 # Change to a worktree
 gw cd <worktree-name>    # Go to specific worktree
 gw cd                    # Go to main repository
+
+# Pull branch changes to main repo (unstaged)
+gw pull <branch-name>    # Must be run from main repo
 
 # Show help
 gw help
@@ -110,6 +114,13 @@ For example, if you're in `~/projects/myapp` and run `gw add feature-login`:
 # Confirm? [y/N] y
 # Removed worktree and branch
 # Current directory: ~/projects/myapp
+
+# Pull worktree changes to main repo (unstaged)
+~/projects/myapp (main) $ gw pull feature-auth
+
+# Output:
+# Merged changes from 'feature-auth' (unstaged)
+# Review and commit when ready
 ```
 
 ## Commands
@@ -120,11 +131,13 @@ For example, if you're in `~/projects/myapp` and run `gw add feature-login`:
 | `gw rm` | `gw r` | Remove current worktree and branch |
 | `gw ls` | `gw l` | List all worktrees |
 | `gw cd [worktree]` | `gw c` | Change directory (no args = main repo) |
+| `gw pull <branch>` | - | Merge branch changes unstaged (run from main repo) |
 | `gw help` | `gw h` | Show help message |
 
 ## Safety
 
 - `gw rm` won't work if you're in the main repository (prevents accidental deletion)
+- `gw pull` must be run from the main repository (prevents accidental pulls in worktrees)
 - Confirmation prompt before removing worktrees
 - Uses `git rev-parse --git-common-dir` for robust worktree detection
 
@@ -136,6 +149,7 @@ For even faster commands, you can add these abbreviations to your Fish config (`
 abbr --add gwa gw add
 abbr --add gwcd gw cd
 abbr --add gwl gw ls
+abbr --add gwp gw pull
 abbr --add gwr gw rm
 ```
 
@@ -143,6 +157,7 @@ This allows you to type:
 - `gwa` → expands to `gw add`
 - `gwcd` → expands to `gw cd`
 - `gwl` → expands to `gw ls`
+- `gwp` → expands to `gw pull`
 - `gwr` → expands to `gw rm`
 
 ## License
