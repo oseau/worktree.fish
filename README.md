@@ -33,10 +33,12 @@ fisher install oseau/worktree.fish
 
 ### Manual
 
-Add to your fish function path by cloning this repository:
+Clone this repository and symlink the function and completion files:
 
 ```fish
-git clone https://github.com/oseau/worktree.fish ~/.config/fish/functions/gw
+git clone https://github.com/oseau/worktree.fish ~/.local/share/worktree.fish
+ln -s ~/.local/share/worktree.fish/functions/gw.fish ~/.config/fish/functions/gw.fish
+ln -s ~/.local/share/worktree.fish/completions/gw.fish ~/.config/fish/completions/gw.fish
 ```
 
 ## Usage
