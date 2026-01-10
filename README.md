@@ -25,6 +25,8 @@ A lightweight Fish shell plugin for managing git worktrees with a simple interfa
 omf install worktree
 ```
 
+**Note:** This repo uses `master` as the default branch for OMF compatibility.
+
 ### With [fisher][fisher]
 
 ```fish
