@@ -22,7 +22,7 @@ A lightweight Fish shell plugin for managing git worktrees with a simple interfa
 ### With [Oh My Fish][omf]
 
 ```fish
-omf install https://github.com/oseau/worktree.fish
+omf install worktree
 ```
 
 ### With [fisher][fisher]
